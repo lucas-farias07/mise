@@ -17,6 +17,7 @@ docs/plans/               todo-|review-|done-<feature>.md
 docs/formal/{tla,lean}/   required once any plan has Rigor != none
 .claude/settings.json
 .claude/hooks/{lint,qa-gate,push-gate}.sh      (chmod +x)
+.claude/tools/{plans,plan-mv,find-file,search,changed,formal-gaps}   (chmod +x; allowlisted in settings.json)
 .claude/agents/{qa-quick,qa-deep,fixer,mise-modeler,mise-prover}.md
 ```
 
@@ -24,7 +25,8 @@ docs/formal/{tla,lean}/   required once any plan has Rigor != none
 1. Write `docs/plans/todo-<feature>.md` from `_template.md` (Goal, Rigor, Tools, Steps, Verify). Add `-<id>` only if names may repeat.
 2. `Rigor: none|tla|lean`. If not `none`: read `formal.md` and get the user's OK on the tier.
 3. Show the plan; build after approval.
-4. Plan content is never edited. Only the prefix changes: `todo-` -> `review-` when built -> `done-` when reviewed. Don't read `done-*` unless asked.
+4. Status lives in the filename only: `todo-` -> `review-` when built -> `done-` when reviewed, via `.claude/tools/plan-mv`. Never tick or annotate steps for progress. Don't read `done-*` unless asked.
+   Content changes only when the plan itself changes (user redirect, deviation). Keep the original text and add an indented `update: <what changed and why>` line under the affected part; never rewrite or delete it.
 5. Deviations and learnings go in `docs/architecture.md`.
 
 ## Quality loop (hooks)

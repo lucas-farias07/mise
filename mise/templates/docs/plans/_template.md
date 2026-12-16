@@ -12,6 +12,7 @@ none | tla | lean (or "tla+lean") - <why; none if ordinary code>
 
 ## Steps
 1. <step>
+   <!-- plan changed? keep the step, add below it:  update: <what changed, why> -->
 
 ## Verify
 - <command or observable result proving it works>
