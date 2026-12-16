@@ -1,0 +1,8 @@
+{
+  "name": "mise-skill",
+  "version": "0.1.0",
+  "description": "Claude Code skill: scaffold/audit project layout (AGENTS.md, docs, hooks, QA subagents).",
+  "license": "MIT",
+  "bin": { "mise-skill": "bin/install.sh" },
+  "files": ["mise", "bin"]
+}

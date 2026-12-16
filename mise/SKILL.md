@@ -11,7 +11,7 @@ Copy from `templates/` (they double as the reference example). Never overwrite e
 ```
 AGENTS.md                 commands, conventions, boundaries (<60 lines)
 README.md
-.gitignore                ignores .claude/.*-stamp
+.gitignore (copy of templates/gitignore)                      ignores .claude/.*-stamp
 docs/architecture.md      system as it is now, incl. its Style
 docs/plans/               todo-|review-|done-<feature>.md
 docs/formal/{tla,lean}/   required once any plan has Rigor != none
