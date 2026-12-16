@@ -1,5 +1,5 @@
 #!/bin/sh
-# changed  -> what differs from HEAD (status + diffstat) and unpushed commits. Cheaper than reading diffs.
+# mise-changes  -> what differs from HEAD (status + diffstat) and unpushed commits. Cheaper than reading diffs.
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 1
 git status --short; git diff HEAD --stat | tail -1
 u=$(git log --oneline @{u}..HEAD 2>/dev/null); [ -n "$u" ] && { echo "unpushed:"; echo "$u"; }

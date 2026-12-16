@@ -40,7 +40,26 @@ On a new project it creates the layout. On an existing one it fills in only when
 3. **Build:** once built, the plan is renamed to `review-<feature>.md`.
 4. **Review:** once reviewed, it becomes `done-<feature>.md`.
 
-The filename is the status, so there are no checklists to keep updated. When a plan changes, the original text stays and an `update:` line records what changed and why.
+The filename is the status. A single `[NOW]` marker sits on the step last done, so a new session resumes right after it. When a plan changes, the original text stays and an `update:` line records what changed and why.
+
+## Commits
+
+One commit per finished plan step, and each one must work. A `commit-msg` hook rejects anything that doesn't follow this shape, for you and for the agent:
+
+```
+Add search to the store                  <- title, 50 chars max
+
+Added search(term) with case-insensitive
+substring match.
+
+Wired it into the CLI as `app search`.
+
+Plan: add-search                         <- plan name, so the commit is traceable
+Step: 2
+Status: todo -> review                   <- only when the commit switched it
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+```
 
 ## Quality loop
 
@@ -66,9 +85,10 @@ Know the limits: TLC only explores the bounds you configure, and a Lean proof co
 
 | Agent | Role |
 |---|---|
-| `qa-quick` | Fast, read-only check for big problems |
+| `qa-quick` | Fast, read-only check for big problems (Haiku) |
 | `qa-deep` | Thorough check before pushing |
-| `fixer` | Fixes what QA reports |
+| `fixer` | Fixes what QA reports (Sonnet, low effort); answers `ESCALATE:` when the cause isn't obvious |
+| `fixer-deep` | Same job at high effort, for what `fixer` escalates |
 | `mise-modeler` | Writes TLA+ specs |
 | `mise-prover` | Models code in Lean and proves properties |
 
@@ -87,13 +107,17 @@ docs/formal/{tla,lean}/    # only if a plan needs rigor
   lint.sh                  # lint the edited file
   qa-gate.sh               # block once per change to run qa-quick
   push-gate.sh             # block once per HEAD before git push
+  commit-msg.sh            # reject commit messages that break the format
 .claude/tools/             # cheap, capped commands so the agent doesn't improvise
-  plans                    # list plans by status, with their goal (plans review = what awaits review)
-  plan-mv                  # change a plan's status (renames the prefix)
-  find-file                # find files by path
-  search                   # capped grep, skips ignored files and done-* plans
-  changed                  # status + diffstat + unpushed commits
-  formal-gaps              # sorry/axiom in Lean, TLA specs missing a .cfg
+  mise-list-plans        # list plans by status, with their goal with the current step (mise-list-plans review = what awaits review)
+  mise-set-plan-status   # change a plan's status (renames the prefix)
+  mise-mark-step         # move the [NOW] marker to the step last done
+  mise-check-plan        # plan format problems (sections, update: lines, one [NOW])
+  mise-audit             # gaps in the mise layout
+  mise-find-path         # find files by path
+  mise-search-text       # capped grep, skips ignored files and done-* plans
+  mise-changes           # status + diffstat + unpushed commits
+  mise-formal-gaps       # sorry/axiom in Lean, TLA specs missing a .cfg
 .claude/agents/
 ```
 
