@@ -1,0 +1,17 @@
+# <Feature>
+
+## Goal
+<Problem solved, 1-2 sentences.>
+
+## Rigor
+none | tla | lean (or "tla+lean") - <why; none if ordinary code>
+<If not none: component, spec/proof path under docs/formal/.>
+
+## Tools
+- <library/CLI/file/agent to use, and why>
+
+## Steps
+1. <step>
+
+## Verify
+- <command or observable result proving it works>
