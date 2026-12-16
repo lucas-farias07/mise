@@ -1,12 +1,9 @@
-# ai-framework
+# mise
 
-Personal framework of reusable agent skills.
+mise en place: a Claude Code skill that scaffolds/audits project layout: AGENTS.md, docs/, plan recipes, lint/QA hooks, QA, fixer, TLA+ modeler and Lean prover subagents.
 
-## Skills
-- `mise` (mise en place): scaffold/audit project layout: AGENTS.md, docs/, plan recipes, lint/QA hooks, QA, fixer, TLA+ modeler and Lean prover subagents.
-
-## Install (make skills callable in any project)
+## Install (make the skill callable in any project)
 ```sh
-ln -s "$PWD/skills/mise" ~/.claude/skills/mise
+ln -s "$PWD/mise" ~/.claude/skills/mise
 ```
 Then in any project: `/mise`.
