@@ -19,8 +19,8 @@ case "$f" in
     fi;;
   */docs/formal/lean/*.lean)  # elaborate this file only; `sorry` is a warning here, qa-deep rejects it
     if command -v lake >/dev/null; then
-      run bash -c 'cd "$1" && lake env lean "$2"' _ "$PWD/docs/formal/lean" "$(realpath "$f")"
+      run bash -c 'cd "$1" && lake env lean "$2"' _ "$PWD/docs/formal/lean" "$(case $f in /*) echo "$f";; *) echo "$PWD/$f";; esac)"
     fi;;
 esac
-[ $bad -ne 0 ] && { echo "lint failed: $f" >&2; echo "$out" | head -20 >&2; exit 2; }
+[ $bad -ne 0 ] && { echo "lint failed: $f" >&2; echo "$out" | head -15 | cut -c1-200 >&2; exit 2; }
 exit 0

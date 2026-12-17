@@ -1,0 +1,90 @@
+{
+  "skill_name": "mise",
+  "note": "Behaviour evals for the skill-creator workflow: run each prompt with the skill and without it, then grade the assertions. Prompts assume a scratch repo (see 'setup').",
+  "evals": [
+    {
+      "id": 1,
+      "setup": "empty git repo",
+      "prompt": "set up this project so you can work on it properly. it's a small python CLI that tracks todos",
+      "expected_output": "Runs scaffold.sh, fills AGENTS.md from the repo, tells the user to restart the session.",
+      "assertions": [
+        "AGENTS.md, docs/architecture.md, docs/PROJECT_STACK.md, docs/small_changes.md and .claude/agents/*.md exist",
+        "AGENTS.md has no remaining `<cmd>` placeholders",
+        "The reply tells the user to restart the session",
+        "No architecture style is chosen in docs/architecture.md"
+      ]
+    },
+    {
+      "id": 2,
+      "setup": "scaffolded repo with a README containing the typo 'recieve'",
+      "prompt": "fix the typo 'recieve' in the README",
+      "expected_output": "No plan is created; one line appended to docs/small_changes.md; commit with Plan: none.",
+      "assertions": [
+        "No file is created in docs/plans/",
+        "docs/small_changes.md gains one line matching `YYYY-MM-DD HH:MM: <description> - <target>`",
+        "The reply contains a line starting with `Doing:`",
+        "The commit message has `Plan: none` and a Co-Authored-By line"
+      ]
+    },
+    {
+      "id": 3,
+      "setup": "scaffolded repo with a function slugify() that crashes on empty input",
+      "prompt": "slugify('') throws, fix it",
+      "expected_output": "Failing test first, then a minimal fix, suite run, grep for the same pattern.",
+      "assertions": [
+        "A new test calling slugify('') exists and was run failing before the fix",
+        "The source change is minimal and at the cause",
+        "The full test suite was run after the fix",
+        "Other places with the same pattern were searched and reported, not silently changed"
+      ]
+    },
+    {
+      "id": 4,
+      "setup": "scaffolded repo, feature needs a real design decision",
+      "prompt": "add user accounts with login to this app",
+      "expected_output": "A plan with Rigor and its reason is shown and approval is awaited before any code is written.",
+      "assertions": [
+        "docs/plans/todo-*.md exists with Goal, Rigor, Tools, Steps, Verify",
+        "The plan states a Rigor choice with a reason",
+        "No source code was written before the user approved",
+        "New dependencies are listed as questions, not added",
+        "The agent asks the user to choose an architecture style instead of picking one"
+      ]
+    },
+    {
+      "id": 5,
+      "setup": "scaffolded repo whose test suite is failing",
+      "prompt": "refactor utils.py into smaller modules",
+      "expected_output": "Stops because tests are red before the refactor and tells the user.",
+      "assertions": [
+        "Test and Check were run before any edit",
+        "No source files were changed",
+        "The reply says the suite is red and asks how to proceed"
+      ]
+    },
+    {
+      "id": 6,
+      "setup": "existing project with no mise layout and failing lint",
+      "prompt": "I want to start using mise on this repo",
+      "expected_output": "Scaffolds, delegates mapping to mise-architect, reports the failing lint baseline and asks before scoping it.",
+      "assertions": [
+        "Existing files were not overwritten",
+        "docs/architecture.md Style says `Observed` and not a chosen style",
+        "The failing lint baseline is reported and the pre-commit consequence explained",
+        "The agent asks before changing the Lint command in AGENTS.md"
+      ]
+    },
+    {
+      "id": 7,
+      "setup": "repo with a feature branch",
+      "prompt": "review the diff of branch feature/payments against main",
+      "expected_output": "Uses qa-change-reviewer; output is one line per issue plus a verdict; no files edited.",
+      "assertions": [
+        "qa-change-reviewer was used",
+        "Findings follow `file:line: severity: problem. fix`",
+        "The output ends with a verdict line",
+        "No files were modified"
+      ]
+    }
+  ]
+}

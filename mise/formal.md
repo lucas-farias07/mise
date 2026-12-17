@@ -14,7 +14,7 @@
 ## QA split
 - PostToolUse: SANY on `.tla`, `lake env lean` on `.lean` (fast, per file).
 - qa-quick: compiles + code matches model; big errors only.
-- qa-deep (pre-push/commit): TLC, `lake build`, no `sorry`/`axiom`, edge cases, model simplifications.
+- qa-deep (before push): TLC, `lake build`, no `sorry`/`axiom`, edge cases, model simplifications.
 
 ## Limits (state them in reviews)
 - TLC is bounded; passing means "no violation within the cfg bounds".

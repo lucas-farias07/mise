@@ -16,4 +16,4 @@ none | tla | lean (or "tla+lean") - <why; none if ordinary code>
    <!-- progress: `mise-mark-step <feature> <n>` puts [NOW] on the step last done -->
 
 ## Verify
-- <command or observable result proving it works>
+- `<runnable command>`: <expected result>   (every item must be runnable; qa-deep runs them)

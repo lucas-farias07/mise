@@ -1,42 +1,36 @@
 ---
 name: mise
-description: Scaffold or audit a project layout so the AI finds everything it needs (AGENTS.md, docs/, plan files, lint/QA hooks, QA/fixer/modeler/prover subagents), and govern how features are planned and checked. Use when starting a project, or when the user says "mise", "scaffold", "set up project docs/hooks", or "audit the layout".
+description: Engineering workflow for any coding project: plan features, small changes, bug fixes, refactors, migrations, PR/diff review, tests, onboarding existing codebases, and scaffolding (AGENTS.md, docs/, plans, hooks, QA subagents). Use for ANY build, fix, refactor, migrate, review, test or plan request, even small, and when the user says "mise", "scaffold" or "onboard".
+compatibility: Claude Code only. Needs git and a Unix-like system (POSIX sh, python3 for the hooks and the settings merge). Optional - Java and tla2tools.jar for tla, elan for lean.
 ---
 
 # Mise
 
-Copy from `templates/` (they double as the reference example). Never overwrite existing files; merge hooks into an existing `.claude/settings.json`. Fill `<...>` from the repo; ask only what can't be inferred (purpose, stack, lint/check commands). If a layout partly exists, run `.claude/tools/mise-audit` (copy it first if missing) and report gaps; fix only if asked. If `CLAUDE.md` exists, reduce it to `See @AGENTS.md`.
+Files in `templates/` double as the reference example. Never overwrite existing files. Ask only what can't be inferred (purpose, stack, lint/check commands). The skill directory is the folder of this file (`~/.claude/skills/mise`).
 
-## Layout
-```
-AGENTS.md                 commands, conventions, boundaries (<60 lines)
-README.md
-.gitignore (copy of templates/gitignore)                      ignores .claude/.*-stamp
-docs/architecture.md      system as it is now, incl. its Style
-docs/plans/               todo-|review-|done-<feature>.md
-docs/formal/{tla,lean}/   required once any plan has Rigor != none
-.claude/settings.json
-.claude/hooks/{lint,qa-gate,push-gate,commit-msg}.sh      (chmod +x)
-.git/hooks/commit-msg   symlink to ../../.claude/hooks/commit-msg.sh (create if absent; if another commit-msg hook exists, tell the user instead of replacing it)
-.claude/tools/mise-{list-plans,set-plan-status,mark-step,check-plan,find-path,search-text,changes,formal-gaps,audit}   (chmod +x; allowlisted in settings.json)
-.claude/agents/{qa-quick,qa-deep,fixer,fixer-deep,mise-modeler,mise-prover}.md
-```
+## Rules live in AGENTS.md
+The always-on rules (`Doing:` line, small changes, tests, commit format, boundaries, concise output) are in the project's `AGENTS.md` (imported by `CLAUDE.md`, so already loaded: don't read it again). Follow them; they are not repeated here.
 
-## Feature workflow
-1. Write `docs/plans/todo-<feature>.md` from `_template.md` (Goal, Rigor, Tools, Steps, Verify). Add `-<id>` only if names may repeat.
-2. `Rigor: none|tla|lean`. If not `none`: read `formal.md` and get the user's OK on the tier.
-3. Show the plan; build after approval.
-4. Status lives in the filename only: `todo-` -> `review-` when built -> `done-` when reviewed, via `.claude/tools/mise-set-plan-status`. Progress is one `[NOW]` marker on the step last done (`2. [NOW] Create the DB`); move it with `mise-mark-step` after each step, so a new session resumes after it. Never tick or annotate steps otherwise. Don't read `done-*` unless asked.
-   Content changes only when the plan itself changes (user redirect, deviation). Keep the original text and add an indented `update: <what changed and why>` line under the affected part; never rewrite or delete it.
-5. Commit after each finished step, in the format in `AGENTS.md` (enforced by the commit-msg hook): title <=50 chars, short body paragraphs, `Plan:`/`Step:`/`Status:` lines, Co-Authored-By. The commit must work (Check passes), include the plan file, and say when it switched the plan's status.
-6. Deviations and learnings go in `docs/architecture.md`.
+## Start
+- **Mise layout present** (`AGENTS.md` with a `## Workflow` section): run `.claude/tools/mise-audit` if parts look missing, report gaps, fix only if asked.
+- **No layout, and the user asked for mise, scaffolding or project setup:** run `sh <skill-dir>/scaffold.sh` in the repo root (`--formal` adds `docs/formal/`). It copies what is missing, merges `.claude/settings.json`, links the git hooks, and lists what it skipped. Fill every `<...>` from the repo. New `.claude/agents/` and hooks load at session start: tell the user to restart; until then a named subagent fails with "not found", so say so or run a general-purpose agent with the same prompt.
+- **No layout, and the user just asked for a task:** don't change the project. Read `<skill-dir>/templates/AGENTS.md` and follow its rules. Run its tools straight from `<skill-dir>/templates/.claude/tools/` (from the repo root). For a subagent, run a general-purpose agent with the prompt from `<skill-dir>/templates/.claude/agents/<name>.md`. Offer scaffolding in one line at the end.
+- Code already exists: see "Existing codebase".
+- If `CLAUDE.md` exists: move anything useful into `AGENTS.md`, then reduce it to `See @AGENTS.md`.
 
-## Quality loop (hooks)
-- PostToolUse (Edit/Write): `lint.sh` lints the file (`.tla` via SANY, `.lean` via lake). Failures come back to you.
-- Stop: `qa-gate.sh` blocks once per changed state. Run `qa-quick` (read-only; reports only), then give each issue to `fixer` (issues it answers `ESCALATE:` go to `fixer-deep`).
-- Before `git push`: `push-gate.sh` blocks once per HEAD. Ask the user whether to run `qa-deep` first, then retry.
+## Pick the mode
+| Request | Mode |
+|---|---|
+| New behaviour that needs a design decision, or touches several parts | Read `modes/feature.md` |
+| One sentence describes it, no design decision (typo, rename, config, tiny fix or feature) | Small change: do it, then `mise-small "<what>" "<target>" [new files]` (logs it and commits with `Plan: none`) |
+| Something is broken | Read `modes/bug.md` |
+| Restructure with no behaviour change | Read `modes/refactor.md` |
+| Schema, data, API or dependency transition | Read `migrations.md` |
+| "Review this PR / diff / branch" | `qa-change-reviewer` |
+| Unfamiliar repo | Read `modes/existing.md` |
 
-## Decisions belong to the user
-- **Architecture:** never pick a style (hexagonal, layered, MVC, monolith vs services, ...). If the task needs one and `docs/architecture.md` has no `Style`, give 2-3 options with one-line trade-offs, ask, then record the answer there. Otherwise follow the recorded style.
-- **Blocked or costly path:** keep the objective fixed. Look for an easier route to the same objective, list the options (including the current one) with their cost, and ask before switching. Never switch silently, and never narrow the objective to make it easier.
-- Also ask before: new dependencies, schema changes, deleting files, pushing.
+Unsure whether it is small? It's a feature. A small change that grows becomes a plan. Read only the one file for your mode.
+
+Subagents keep their own context; call them instead of loading their work here: `mise-designer` (drafts the plan), `mise-architect` (maps a repo, offers style options), `mise-tester` (picks and writes tests/checks). The hooks tell you when to run `qa-quick`, `fixer` and `qa-deep`.
+
+For an architecture style, get 2-3 options from `mise-architect`, ask, then record the answer in `docs/architecture.md`.
